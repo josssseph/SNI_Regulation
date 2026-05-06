@@ -73,7 +73,7 @@ Matriz_Ener_08_05_2026/
 - Marcadores de todas las 15 centrales principales:
   - **Hidroeléctricas**: Coca Codo Sinclair (1500 MW), Paute (1100 MW), Sopladora (487 MW), etc.
   - **Térmicas**: Guayaquil (700 MW), Quito (345 MW), Esmeraldas (290 MW), etc.
-  - **Renovables**: Parque Solar Quisapincha, Parque Eólico Balzar, Biomasa Sucumbíos
+  - **Renovables**: Parque Solar Quisapincha, Parque Eólico Balzar, Parque Eólico Villonaco, Biomasa Sucumbíos
 - Actualización dinámica:
   - Verde (on) → Rojo (off) cuando se desactivan en UI
   - Tamaño del marcador proporcional a capacidad (MW)
@@ -271,7 +271,8 @@ Basada en el gráfico adjunto "Demanda máxima histórica: Martes, 14 de abril d
 #### Renovables (3):
 1. Parque Solar Quisapincha - 31 MW
 2. Parque Eólico Balzar - 20 MW
-3. Biomasa Sucumbíos - 9 MW
+3. Parque Eólico Villonaco - 16.5 MW
+4. Biomasa Sucumbíos - 9 MW
 
 **Total Instalado**: 10,955 MW
 

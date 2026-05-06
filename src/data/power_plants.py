@@ -190,6 +190,15 @@ class PowerPlantDatabase:
             "commission_year": 2018
         },
         {
+            "name": "Parque Eólico Villonaco",
+            "type": "Eólica",
+            "capacity_mw": 16.5,
+            "latitude": -3.95,
+            "longitude": -79.18,
+            "status": True,
+            "commission_year": 2013
+        },
+        {
             "name": "Biomasa Sucumbíos",
             "type": "Biomasa",
             "capacity_mw": 9,

@@ -237,7 +237,12 @@ for _, plant in st.session_state.plants_data.iterrows():
     elif plant_type in ['Solar', 'Eólica', 'Biomasa'] and not controls['renewable_enabled']:
         is_enabled = False
     
-    factor = 0.85 if is_enabled else 0  # 85% de capacidad si está habilitada
+    # Calcular factor dinámico según hora y tipo de planta
+    factor = DashboardComponents.calculate_dynamic_generation_factor(
+        plant_type, 
+        int(st.session_state.simulation_hour),
+        is_active=is_enabled
+    )
     generation_factors[plant['name']] = factor
     
     if is_enabled:
@@ -394,16 +399,22 @@ with tab2:
         lambda x: f"{generation_factors.get(x, 0)*100:.0f}%"
     )
     
+    # Agregar columna "Carga Conectada" (en MW)
+    df_display['carga_conectada_mw'] = df_display.apply(
+        lambda row: row['capacity_mw'] * generation_factors.get(row['name'], 0),
+        axis=1
+    )
+    
+    # Preparar dataframe para mostrar
+    df_tabla = df_display[[
+        'name', 'type', 'capacity_mw', 'estado_simulación', 'factor_generación', 'carga_conectada_mw'
+    ]].copy()
+    
+    df_tabla.columns = ['Central', 'Tipo', 'Capacidad (MW)', 'Estado', 'Factor Gen', 'Carga Conectada (MW)']
+    df_tabla['Carga Conectada (MW)'] = df_tabla['Carga Conectada (MW)'].round(1)
+    
     st.dataframe(
-        df_display[[
-            'name', 'type', 'capacity_mw', 'estado_simulación', 'factor_generación'
-        ]].rename(columns={
-            'name': 'Central',
-            'type': 'Tipo',
-            'capacity_mw': 'Capacidad (MW)',
-            'estado_simulación': 'Estado',
-            'factor_generación': 'Factor Gen'
-        }),
+        df_tabla,
         use_container_width=True,
         hide_index=True
     )
@@ -412,7 +423,7 @@ with tab2:
 # ============ TAB 3: ANÁLISIS DETALLADO ============
 with tab3:
     
-    st.markdown("###Análisis Temporal (24 horas)")
+    st.markdown("### Análisis Temporal (24 horas)")
     
     # Generar curva 24h con condiciones actuales
     hours = st.session_state.demand_hours_24h
@@ -454,7 +465,7 @@ with tab3:
     st.divider()
     
     # Tabla de costos económicos
-    st.markdown("####Impacto Económico")
+    st.markdown("#### Impacto Económico")
     
     if system_state['deficit'] > 0:
         hourly_loss = EconomicImpactCalculator.calculate_deficit_loss(
@@ -509,22 +520,16 @@ with tab4:
     
     st.divider()
     
-    # Estado UFLS
-    st.markdown("#### Esquema UFLS (Under Frequency Load Shedding)")
-    
+    # Estado UFLS - Usar barra visual
     ufls_status = system_state['ufls_status']
-    ufls_status_str = st.session_state.ufls_simulator.get_ufls_status_string()
     
-    st.info(ufls_status_str)
+    DashboardComponents.render_ufls_visual_bar(ufls_status, system_state['demand'])
     
     if ufls_status['active_stages']:
-        st.markdown(f"**Etapas Activas**: {sorted(ufls_status['active_stages'])}")
-        st.markdown(f"**MW Desconectados**: {ufls_status['total_load_shed_mw']:.0f}")
-        st.markdown(f"**% de Carga Desconectada**: {ufls_status['load_shed_percent']:.1f}%")
-        
         # Zonas afectadas
         if ufls_status['affected_zones']:
-            st.markdown("**Zonas Afectadas**:")
+            st.markdown("---")
+            st.markdown("**Impacto Económico por Zona Afectada:**")
             
             # Calcular impacto por zona
             zone_impact = EconomicImpactCalculator.calculate_zone_impact(

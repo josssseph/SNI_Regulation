@@ -134,10 +134,11 @@ Matriz_Ener_08_05_2026/
 6. **Santa Elena** - 160 MW [Gas Natural] 2015
 7. **Milagro** - 165 MW [Gas Natural] 2003
 
-#### Renovables (3 | 60 MW | 1.8%)
+#### Renovables (4 | 76.5 MW | 2.3%)
 1. **Parque Solar Quisapincha** - 31 MW 2020
 2. **Parque Eólico Balzar** - 20 MW 2018
-3. **Biomasa Sucumbíos** - 9 MW 2019
+3. **Parque Eólico Villonaco** - 16.5 MW 2013
+4. **Biomasa Sucumbíos** - 9 MW 2019
 
 **TOTAL INSTALADO: 10,955 MW**
 

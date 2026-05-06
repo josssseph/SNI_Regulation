@@ -224,6 +224,163 @@ class DashboardComponents:
                           'load_to_disconnect_mw', 'estimated_people_affected']]
     
     @staticmethod
+    def render_ufls_visual_bar(ufls_status, system_load_mw):
+        """
+        Renderiza barra visual del esquema UFLS por etapa
+        
+        Args:
+            ufls_status: dict con estado UFLS
+            system_load_mw: carga del sistema en MW
+        """
+        
+        from config import UFLS_STAGES
+        
+        if not ufls_status['active_stages']:
+            st.markdown("#### Estado UFLS")
+            st.success("✅ **Sistema Estable** - Esquema UFLS inactivo")
+            return
+        
+        st.markdown("#### Esquema UFLS Activado")
+        
+        # Crear tabla de etapas
+        etapas_data = []
+        colors_bar = {'inactive': '#e5e7eb', 'active': '#ef4444'}
+        
+        for stage_num in sorted(UFLS_STAGES.keys()):
+            stage_config = UFLS_STAGES[stage_num]
+            is_active = stage_num in ufls_status['active_stages']
+            
+            mw_to_shed = (system_load_mw * stage_config['load_shed_percent']) / 100
+            
+            etapas_data.append({
+                'etapa': f"Etapa {stage_num}",
+                'frecuencia': f"{stage_config['frequency']} Hz",
+                'carga_desc': f"{stage_config['load_shed_percent']}%",
+                'mw_aprox': f"{mw_to_shed:.0f} MW",
+                'zonas': ', '.join(stage_config['zones']),
+                'estado': '🔴 ACTIVA' if is_active else '⚪ Inactiva',
+                'color_estado': 'red' if is_active else 'gray'
+            })
+        
+        # Mostrar tabla de etapas
+        col1, col2 = st.columns([2, 1])
+        
+        with col1:
+            st.markdown("**Tabla de Etapas UFLS:**")
+            
+            df_etapas = pd.DataFrame(etapas_data)
+            
+            # Crear tabla con colores
+            html_table = "<table style='width:100%; border-collapse: collapse;'>"
+            html_table += "<tr style='background-color: #f3f4f6;'>"
+            html_table += "<th style='padding: 10px; border: 1px solid #d1d5db; text-align: left;'>Etapa</th>"
+            html_table += "<th style='padding: 10px; border: 1px solid #d1d5db; text-align: left;'>Frecuencia</th>"
+            html_table += "<th style='padding: 10px; border: 1px solid #d1d5db; text-align: left;'>% Carga</th>"
+            html_table += "<th style='padding: 10px; border: 1px solid #d1d5db; text-align: left;'>MW Aprox</th>"
+            html_table += "<th style='padding: 10px; border: 1px solid #d1d5db; text-align: left;'>Estado</th>"
+            html_table += "</tr>"
+            
+            for idx, row in df_etapas.iterrows():
+                bg_color = "#fee2e2" if row['color_estado'] == 'red' else "#f9fafb"
+                html_table += f"<tr style='background-color: {bg_color};'>"
+                html_table += f"<td style='padding: 10px; border: 1px solid #d1d5db;'>{row['etapa']}</td>"
+                html_table += f"<td style='padding: 10px; border: 1px solid #d1d5db;'>{row['frecuencia']}</td>"
+                html_table += f"<td style='padding: 10px; border: 1px solid #d1d5db;'>{row['carga_desc']}</td>"
+                html_table += f"<td style='padding: 10px; border: 1px solid #d1d5db;'>{row['mw_aprox']}</td>"
+                html_table += f"<td style='padding: 10px; border: 1px solid #d1d5db;'>{row['estado']}</td>"
+                html_table += "</tr>"
+            
+            html_table += "</table>"
+            st.markdown(html_table, unsafe_allow_html=True)
+        
+        with col2:
+            st.markdown("**Resumen:**")
+            total_shed = sum([(UFLS_STAGES[s]['load_shed_percent'] * system_load_mw / 100) 
+                            for s in ufls_status['active_stages']])
+            st.metric("MW Desconectados", f"{total_shed:.0f} MW")
+            st.metric("% Carga", f"{(total_shed/system_load_mw*100):.1f}%")
+            st.metric("Etapas", len(ufls_status['active_stages']))
+        
+        # Mostrar barra visual por zona
+        st.markdown("**Desconexión de Carga por Zona:**")
+        
+        if ufls_status['affected_zones']:
+            df_zones = pd.DataFrame({
+                'zona': ufls_status['affected_zones'],
+                'carga_desc_mw': [ufls_status['total_load_shed_mw'] / len(ufls_status['affected_zones'])] * len(ufls_status['affected_zones'])
+            })
+            
+            fig_zones = go.Figure(data=[
+                go.Bar(
+                    y=df_zones['zona'],
+                    x=df_zones['carga_desc_mw'],
+                    orientation='h',
+                    marker=dict(color='#ef4444'),
+                    text=df_zones['carga_desc_mw'].round(0).astype(str) + ' MW',
+                    textposition='outside',
+                )
+            ])
+            
+            fig_zones.update_layout(
+                title="Carga Desconectada por Zona",
+                xaxis_title="MW Desconectados",
+                yaxis_title="Zona",
+                height=300,
+                showlegend=False,
+            )
+            
+            st.plotly_chart(fig_zones, use_container_width=True)
+    
+    @staticmethod
+    def calculate_dynamic_generation_factor(plant_type, hour, is_active=True):
+        """
+        Calcula factor de generación dinámico según tipo de planta y hora
+        
+        Args:
+            plant_type: Tipo de planta (Hidroeléctrica, Térmica, Solar, Eólica, Biomasa)
+            hour: Hora del día (0-23)
+            is_active: Si está activa o no
+        
+        Returns:
+            Factor de generación (0-1)
+        """
+        
+        if not is_active:
+            return 0.0
+        
+        if plant_type == "Hidroeléctrica":
+            # Hidroeléctricas son estables, ~85-92% de capacidad según hora
+            base_factor = 0.88
+            variation = 0.04 * np.sin(2 * np.pi * (hour - 6) / 24)  # Varía con la hora
+            return max(0.80, min(0.95, base_factor + variation))
+        
+        elif plant_type == "Térmica":
+            # Térmicas siguen la demanda, máximo en horas pico (14-20)
+            if 6 <= hour <= 22:
+                peak_factor = 0.4 + 0.55 * np.sin(np.pi * (hour - 6) / 16)
+            else:
+                peak_factor = 0.25  # Mínimo nocturno
+            return max(0.20, min(0.98, peak_factor))
+        
+        elif plant_type == "Solar":
+            # Solar solo genera de día (6-18)
+            if 6 <= hour <= 18:
+                solar_factor = np.sin(np.pi * (hour - 6) / 12)
+                return max(0.0, min(1.0, solar_factor))
+            else:
+                return 0.0
+        
+        elif plant_type == "Eólica":
+            # Eólica tiene variabilidad, pero más constante que solar
+            # Asume mejor recurso en horas nocturnas y mañana
+            wind_factor = 0.35 + 0.35 * np.sin(2 * np.pi * (hour + 4) / 24)
+            return max(0.15, min(0.85, wind_factor))
+        
+        else:  # Biomasa
+            # Biomasa es muy constante (~85%)
+            return 0.85
+    
+    @staticmethod
     def render_control_panel():
         """Panel de controles de simulación"""
         

@@ -333,10 +333,11 @@ Térmicas (7 | 2,620 MW | 23.9%)
   6. Santa Elena              160 MW    -2.23°, -80.37°
   7. Milagro                  165 MW    -2.63°, -79.60°
 
-Renovables (3 | 60 MW | 1.8%)
+Renovables (4 | 76.5 MW | 2.3%)
   1. Parque Solar Quisapincha   31 MW    -1.20°, -78.65°
   2. Parque Eólico Balzar       20 MW    -2.50°, -79.20°
-  3. Biomasa Sucumbíos            9 MW     0.00°, -76.00°
+  3. Parque Eólico Villonaco    16.5 MW  -3.95°, -79.18°
+  4. Biomasa Sucumbíos            9 MW     0.00°, -76.00°
 
 DEMANDA: Curva diaria interpolada
 ─────────────────────────────────
