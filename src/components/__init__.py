@@ -382,88 +382,117 @@ class DashboardComponents:
     
     @staticmethod
     def render_control_panel():
-        """Panel de controles de simulación"""
+        """Panel de controles de simulación - Ubicado en la parte superior"""
         
-        st.sidebar.markdown("## Controles del Sistema")
+        # ========== SECCIÓN 1: ESTADO DE CENTRALES ==========
+        st.markdown("## ⚙️ Controles del Sistema")
         
-        # Controles de generación
-        st.sidebar.markdown("### Estado de Centrales")
+        col_hydro, col_thermal, col_renewable, col_spacer = st.columns([1, 1, 1, 2])
         
-        hydroelectric_enabled = st.sidebar.toggle(
-            "Hidroeléctrica",
-            value=True,
-            key="hydro_enabled"
-        )
-        
-        thermal_enabled = st.sidebar.toggle(
-            "Térmica",
-            value=True,
-            key="thermal_enabled"
-        )
-        
-        renewable_enabled = st.sidebar.toggle(
-            "Renovable",
-            value=True,
-            key="renewable_enabled"
-        )
-        
-        # Ajuste de demanda
-        st.sidebar.markdown("### Ajuste de Demanda")
-        
-        demand_adjustment = st.sidebar.slider(
-            "Cambio de Demanda (%)",
-            min_value=-30,
-            max_value=+30,
-            value=0,
-            step=1,
-            key="demand_adjustment"
-        )
-        
-        demand_mw_adjustment = st.sidebar.number_input(
-            "Cambio de Demanda (MW)",
-            min_value=-500,
-            max_value=+500,
-            value=0,
-            step=50,
-            key="demand_mw_adjustment"
-        )
-        
-        # Añadir nueva central
-        st.sidebar.markdown("### ➕ Añadir Nueva Central")
-        
-        with st.sidebar.expander("Formulario"):
-            plant_name = st.text_input("Nombre de la Central", key="new_plant_name")
-            plant_type = st.selectbox(
-                "Tipo de Energía",
-                ["Hidroeléctrica", "Térmica", "Solar", "Eólica", "Biomasa"],
-                key="new_plant_type"
+        with col_hydro:
+            st.markdown("**Estado de Centrales**")
+            hydroelectric_enabled = st.toggle(
+                "🔵 Hidroeléctrica",
+                value=True,
+                key="hydro_enabled"
             )
-            capacity_mw = st.number_input(
-                "Capacidad (MW)",
-                min_value=1,
-                max_value=2000,
-                value=100,
-                step=10,
-                key="new_plant_capacity"
+        
+        with col_thermal:
+            thermal_enabled = st.toggle(
+                "🟠 Térmica",
+                value=True,
+                key="thermal_enabled"
             )
-            latitude = st.number_input(
-                "Latitud (WGS84)",
-                min_value=-6.0,
-                max_value=2.0,
-                value=-1.8,
-                step=0.1,
-                key="new_plant_lat"
+        
+        with col_renewable:
+            renewable_enabled = st.toggle(
+                "🟢 Renovable",
+                value=True,
+                key="renewable_enabled"
             )
-            longitude = st.number_input(
-                "Longitud (WGS84)",
-                min_value=-82.0,
-                max_value=-75.0,
-                value=-78.0,
-                step=0.1,
-                key="new_plant_lon"
+        
+        st.divider()
+        
+        # ========== SECCIÓN 2: AJUSTE DE DEMANDA ==========
+        col_demand_pct, col_demand_mw, col_spacer2 = st.columns([2, 2, 1])
+        
+        with col_demand_pct:
+            st.markdown("**Ajuste de Demanda (%)**")
+            demand_adjustment = st.slider(
+                "Cambio de Demanda (%)",
+                min_value=-30,
+                max_value=+30,
+                value=0,
+                step=1,
+                key="demand_adjustment",
+                label_visibility="collapsed"
             )
+        
+        with col_demand_mw:
+            st.markdown("**Ajuste de Demanda (MW)**")
+            demand_mw_adjustment = st.number_input(
+                "Cambio de Demanda (MW)",
+                min_value=-500,
+                max_value=+500,
+                value=0,
+                step=50,
+                key="demand_mw_adjustment",
+                label_visibility="collapsed"
+            )
+        
+        st.divider()
+        
+        # ========== SECCIÓN 3: AÑADIR NUEVA CENTRAL ==========
+        with st.expander("➕ Agregar Nueva Central"):
+            col_name, col_type, col_capacity = st.columns(3)
             
-            add_plant_btn = st.button("Agregar Central", key="add_plant")
+            with col_name:
+                plant_name = st.text_input("Nombre de la Central", key="new_plant_name")
+            
+            with col_type:
+                plant_type = st.selectbox(
+                    "Tipo de Energía",
+                    ["Hidroeléctrica", "Térmica", "Solar", "Eólica", "Biomasa"],
+                    key="new_plant_type"
+                )
+            
+            with col_capacity:
+                capacity_mw = st.number_input(
+                    "Capacidad (MW)",
+                    min_value=1,
+                    max_value=2000,
+                    value=100,
+                    step=10,
+                    key="new_plant_capacity"
+                )
+            
+            col_lat, col_lon, col_btn = st.columns(3)
+            
+            with col_lat:
+                latitude = st.number_input(
+                    "Latitud (WGS84)",
+                    min_value=-6.0,
+                    max_value=2.0,
+                    value=-1.8,
+                    step=0.1,
+                    key="new_plant_lat"
+                )
+            
+            with col_lon:
+                longitude = st.number_input(
+                    "Longitud (WGS84)",
+                    min_value=-82.0,
+                    max_value=-75.0,
+                    value=-78.0,
+                    step=0.1,
+                    key="new_plant_lon"
+                )
+            
+            with col_btn:
+                st.markdown("")  # Espaciador vertical
+                add_plant_btn = st.button("✅ Agregar Central", key="add_plant", use_container_width=True)
+        
+        st.divider()
         
         return {
             'hydroelectric_enabled': hydroelectric_enabled,

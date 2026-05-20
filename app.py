@@ -219,6 +219,36 @@ st.divider()
 # ============ PANEL DE CONTROL ============
 controls = DashboardComponents.render_control_panel()
 
+# ============ PROCESAR FORMULARIO DE NUEVA CENTRAL ============
+if controls['new_plant']['add']:
+    new_plant_data = controls['new_plant']
+    
+    # Validar que el nombre no esté vacío
+    if new_plant_data['name'].strip():
+        # Crear fila para la nueva central
+        new_plant_row = {
+            'name': new_plant_data['name'].strip(),
+            'type': new_plant_data['type'],
+            'capacity_mw': new_plant_data['capacity_mw'],
+            'latitude': new_plant_data['latitude'],
+            'longitude': new_plant_data['longitude'],
+            'status': 'Operativa'
+        }
+        
+        # Agregar a plants_data si no existe ya
+        existing_names = st.session_state.plants_data['name'].tolist()
+        if new_plant_row['name'] not in existing_names:
+            new_plant_df = pd.DataFrame([new_plant_row])
+            st.session_state.plants_data = pd.concat(
+                [st.session_state.plants_data, new_plant_df],
+                ignore_index=True
+            )
+            st.success(f"✅ Central '{new_plant_row['name']}' agregada exitosamente")
+        else:
+            st.warning(f"⚠️ La central '{new_plant_row['name']}' ya existe")
+    else:
+        st.error("❌ El nombre de la central no puede estar vacío")
+
 # Procesar inputs del usuario
 generation_factors = {}
 plants_active = []
